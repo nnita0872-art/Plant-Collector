@@ -821,6 +821,15 @@ body.moving .tabs,body.moving .fab{visibility:hidden}
 /* bulk: prullenbak naast Klaar */
 .ctop.hastr{position:relative}.ctop.hastr b{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
 .cact{display:flex;align-items:center;gap:2px}.cbtn.ctr{display:grid;place-items:center;padding:0 10px;color:#ff6b6b}.cbtn.ctr svg{width:21px;height:21px}
+/* ---- scan fixes (dec 13) ---- */
+.hero{margin-left:auto;margin-right:auto}
+[data-look=glass]:has(#fab[hidden]) .tabs{--tr:var(--tl)}
+#view>.panel+#gridbox,#view>.homeh+#gridbox{margin-top:18px}
+.fsheet .fsb-stg .sopt{flex:1 1 auto;padding:0 5px;font-size:13px;letter-spacing:-.015em;min-width:0}
+.cmp{width:min(100%,46vh)}
+.pacts2 .btn{min-width:112px;justify-content:center}
+.sbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.sbtns .btn{min-width:0;justify-content:center;text-align:center;padding-left:10px;padding-right:10px}
+@media (max-width:600px){.nag p{flex-basis:100%}.nag .btn{flex:1 1 0;justify-content:center}}
 </style>
 </head>
 <body>
