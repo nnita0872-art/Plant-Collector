@@ -1129,7 +1129,7 @@ async url(r){if(urls.has(r))return urls.get(r);if(r.startsWith('a:')){if(!srv.ha
  let b=null;try{b=r.startsWith('m:')?mem.get(r):(IDB.db?await IDB.get('photos',r):null)}catch{}if(!b)return '';const u=URL.createObjectURL(b);urls.set(r,u);return u},
 async blob(r){if(r.startsWith('a:')){if(urls.has(r)){try{const y=await fetch(urls.get(r));if(y.ok)return y.blob()}catch{}}try{const x=await fetch(srv.get(r)||'/_blob/'+encodeURIComponent(r.slice(2)));if(x.ok){const b=await x.blob();if(b.size)return b}}catch{}const c=await this.copyURL(r);if(c){const y=await fetch(c);return y.blob()}throw 0}
  const b=r.startsWith('m:')?mem.get(r):await IDB.get('photos',r);if(!b)throw 0;return b},
-async delPhoto(r){try{if(r.startsWith('a:'))this.delCopy(r.slice(2));if(r.startsWith('a:')&&this.assets)await this.assets.delete(r.slice(2));else if(r.startsWith('l:')&&IDB.db)await IDB.del('photos',r);else mem.delete(r);if(urls.has(r)){URL.revokeObjectURL(urls.get(r));urls.delete(r)}}catch{}}};
+async delPhoto(r){try{if(r.startsWith('a:'))this.delCopy(r.slice(2));if(r.startsWith('a:')&&this.assets)await this.assets.delete(r.slice(2));else if(r.startsWith('l:')&&IDB.db){await IDB.del('photos',r);IDB.del('kv','th:'+r).catch(()=>{})}else mem.delete(r);if(THM.has(r)){THM.get(r).then(u=>u&&URL.revokeObjectURL(u)).catch(()=>{});THM.delete(r)}if(urls.has(r)){URL.revokeObjectURL(urls.get(r));urls.delete(r)}}catch{}}};
 
 function normOrig(o,mp){const out={};if(o&&typeof o==='object')for(const [k,v] of Object.entries(o)){const kk=mp(k),oo=v&&mp(v.o),c=v&&v.c;if(typeof kk==='string'&&typeof oo==='string'&&c&&isFinite(c.l)&&isFinite(c.t)&&c.k>0)out[kk]={o:oo,c:{l:+c.l,t:+c.t,k:+c.k}}}return out}
 function norm(p,map){const mp=r=>map?map[r]:r;p=p||{};
@@ -1231,7 +1231,16 @@ async function loadRef0(im,r){if(urls.has(r)&&await imgTry(im,urls.get(r)))retur
  im.style.visibility='hidden'}
 async function backfillCopies(){if(!Store.phc)return;const refs=[...new Set(S.plants.flatMap(p=>p.updates.flatMap(u=>u.photos)).filter(r=>r.startsWith('a:')))];
  for(const r of refs){try{if(await Store.hasCopy(r.slice(2)))continue;const x=await fetch(srv.get(r)||'/_blob/'+encodeURIComponent(r.slice(2)));if(!x.ok)continue;const b=await x.blob();if(b.size)await Store.putCopy(r.slice(2),b)}catch{}}}
-function hydrate(root){root.querySelectorAll('img[data-ref]:not([src]):not([data-l])').forEach(im=>{im.dataset.l='1';loadRef(im,im.dataset.ref)})}
+function hydrate(root){root.querySelectorAll('img[data-ref]:not([src]):not([data-l])').forEach(im=>{im.dataset.l='1';const r=im.dataset.ref;
+ if(/^[lm]:/.test(r)&&im.closest('.grid')){im.decoding='async';thumbURL(r).then(u=>{if(u&&im.isConnected)im.src=u;else if(!u)loadRef(im,r)}).catch(()=>loadRef(im,r))}else loadRef(im,r)})}
+/* kleine versies van foto's voor het raster: scheelt veel geheugen op de telefoon */
+const THM=new Map();let thQ=Promise.resolve();
+function mkThumb(blob){const run=()=>new Promise(res=>{const u=URL.createObjectURL(blob),i=new Image();const fin=b=>{URL.revokeObjectURL(u);i.removeAttribute('src');res(b)};
+ i.onload=()=>{try{const k=Math.min(1,520/Math.max(i.naturalWidth,i.naturalHeight)),w=Math.max(1,Math.round(i.naturalWidth*k)),h=Math.max(1,Math.round(i.naturalHeight*k)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);c.toBlob(b=>{c.width=c.height=0;fin(b)},'image/jpeg',.82)}catch{fin(null)}};i.onerror=()=>fin(null);i.src=u});
+ const p=thQ.then(run);thQ=p.catch(()=>{});return p}
+function thumbURL(r){if(THM.has(r))return THM.get(r);const p=(async()=>{let b=null;try{b=IDB.db?await IDB.get('kv','th:'+r):null}catch{}
+ if(!b){const src=await Store.blob(r);b=await mkThumb(src);if(b&&IDB.db&&r.startsWith('l:'))IDB.put('kv','th:'+r,b).catch(()=>{})}
+ return b?URL.createObjectURL(b):''})();THM.set(r,p);p.catch(()=>THM.delete(r));return p}
 
 function homeHTML(){const t=L(),act=S.plants.filter(p=>!p.archived);
  if(!S.plants.length)return `<div class="homeh">${dchipHTML()}<h1 data-a="home">${esc(t.my)}</h1></div><div class="empty">${ART}<p>${esc(t.emptyP)}</p><button class="btn pri" data-a="add">${ic('plus')}${esc(t.addFirst)}</button></div>`;
