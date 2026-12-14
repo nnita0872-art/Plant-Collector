@@ -1202,7 +1202,7 @@ const dueTxt=r=>{const t=L(),d=days(r.next,today());return d>0?`<span class="lat
 
 /* ---------- views ---------- */
 function render(){const v=$('#view'),t=L();
- $('#tabs').innerHTML=[['home','pot',t.tP],['wish','heart',t.wish],['pest','bug',t.pest],['settings','gear',t.tS]].map(([k,i,l])=>`<button class="tab" data-a="tab" data-v="${k}" aria-current="${(S.view==='plant'?(S.prev&&S.prev!=='home'?'settings':'home'):S.view==='archive'?'settings':S.view)===k}">${ic(i)}<span>${esc(l)}</span></button>`).join('');
+ $('#tabs').innerHTML=[['home','pot',t.tP],['wish','heart',t.wish],['settings','gear',t.tS]].map(([k,i,l])=>`<button class="tab" data-a="tab" data-v="${k}" aria-current="${(S.view==='plant'?(S.prev&&S.prev!=='home'?'settings':'home'):S.view==='archive'?'settings':S.view)===k}">${ic(i)}<span>${esc(l)}</span></button>`).join('');
  const fab=$('#fab');fab.innerHTML=ic('plus');fab.setAttribute('aria-label',t.add);fab.hidden=!(S.ready&&(S.view!=='home'||S.plants.length));document.documentElement.dataset.view=S.view;navMorph(S.view==='home'||S.view==='settings'||S.view==='wish'||S.view==='pest');document.body.classList.toggle('moving',!!S.moving&&S.view==='home');moveBar();document.body.classList.toggle('selmode',!!S.sel&&(S.view==='home'||S.view==='wish'));
  segSync();
  if(S.err){v.innerHTML=`<div class="center"><p>${esc(t.loadErr)}</p><button class="btn pri" data-a="retry">${esc(t.retry)}</button></div>`;return}
@@ -1231,7 +1231,7 @@ async function loadRef0(im,r){if(urls.has(r)&&await imgTry(im,urls.get(r)))retur
  im.style.visibility='hidden'}
 async function backfillCopies(){if(!Store.phc)return;const refs=[...new Set(S.plants.flatMap(p=>p.updates.flatMap(u=>u.photos)).filter(r=>r.startsWith('a:')))];
  for(const r of refs){try{if(await Store.hasCopy(r.slice(2)))continue;const x=await fetch(srv.get(r)||'/_blob/'+encodeURIComponent(r.slice(2)));if(!x.ok)continue;const b=await x.blob();if(b.size)await Store.putCopy(r.slice(2),b)}catch{}}}
-const BUILD='2026-12-14-2';
+const BUILD='2026-12-14-3';
 function hydrate(root){root.querySelectorAll('img[data-ref]:not([src]):not([data-l])').forEach(im=>{im.dataset.l='1';const r=im.dataset.ref;
  if(/^[lm]:/.test(r)&&im.closest('.grid')){im.decoding='async';thumbURL(r).then(u=>{if(u&&im.isConnected)im.src=u;else if(!u)loadRef(im,r)}).catch(()=>loadRef(im,r))}else loadRef(im,r)})}
 /* kleine versies van foto's voor het raster: scheelt veel geheugen op de telefoon */
