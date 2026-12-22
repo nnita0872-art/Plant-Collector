@@ -790,8 +790,8 @@ body.moving .tabs,body.moving .fab{visibility:hidden}
 .spok{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff}.spok svg{width:14px;height:14px}
 @media(min-width:620px){.sppg{grid-template-columns:repeat(4,minmax(0,1fr))}.spimg{aspect-ratio:16/10}}
 /* names on the photo */
-.cnm{position:absolute;left:6px;top:6px;z-index:2;display:block;max-width:calc(100% - 12px);padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.36);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);color:#fff;font-size:12.5px;font-weight:600;font-style:italic;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;pointer-events:none;text-shadow:0 1px 1px rgba(0,0,0,.25)}
-body.selmode #gridbox .cnm{max-width:calc(100% - 44px)}
+.cnm{position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:2;display:block;max-width:calc(100% - 10px);padding:1px 7px;border-radius:999px;background:rgba(0,0,0,.36);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);color:#fff;font-size:11.5px;font-weight:500;font-style:italic;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+body.selmode #gridbox .cnm{max-width:calc(100% - 64px)}
 /* timeline: data changes */
 .entry.lg{margin-bottom:20px}.entry.lg::before{left:-21px;top:8px;width:8px;height:8px;border:0;background:color-mix(in srgb,var(--ink) 30%,transparent)}
 .entry.lg .et{font-size:15px;color:color-mix(in srgb,var(--ink) 80%,transparent)}.entry.lg .lga{color:var(--acc);font-weight:700}
@@ -879,8 +879,8 @@ body.selmode #gridbox .cnm{max-width:calc(100% - 44px)}
 .card .cxb,#gridbox .grid.c3 .card .cxb{top:6px}
 #gridbox .card .cck{top:6px;right:6px}#gridbox .grid.c3 .card .cck{top:5px;right:5px}
 .card .fstar,#gridbox .grid.c3 .card .fstar{left:auto;top:auto;right:6px;bottom:6px}.card .pupl~.fstar{right:38px}#gridbox .grid.c3 .card .fstar{right:5px;bottom:5px}
-body.selmode #gridbox .grid.c3 .cnm{max-width:calc(100% - 34px)}
-#gridbox .grid.c3 .cnm{font-size:11px;padding:2px 7px;left:4px;top:4px;max-width:calc(100% - 8px)}
+body.selmode #gridbox .grid.c3 .cnm{max-width:calc(100% - 56px)}
+#gridbox .grid.c3 .cnm{font-size:10.5px;padding:0 6px;top:3px;max-width:calc(100% - 8px)}
 </style>
 </head>
 <body>
@@ -1329,7 +1329,7 @@ function pickLog(m){try{const a=JSON.parse(localStorage.getItem('pklog')||'[]');
 function pickRecover(){try{const n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];pickLog('start '+(n?n.type:'?')+' '+BUILD)}catch{}let p=null;try{p=JSON.parse(localStorage.getItem('pick')||'null')}catch{}pickClear();if(!p||Date.now()-(+p.t||0)>5*60e3)return;pickLog('reload-during-pick '+p.f);
  const t=L();setTimeout(()=>toast(t.pickLost),700);if($('#sheet'))return;
  if(p.f==='plant'&&!p.pid)plantForm(null);else if(p.f==='wish'){S.view='wish';render();wishForm(null)}else if(p.f==='upd'&&p.pid){const pl=getP(p.pid);if(pl&&!pl.archived){S.prev='home';S.view='plant';S.pid=pl.id;render();updateForm(pl,null)}}}
-const BUILD='2026-12-22-2';
+const BUILD='2026-12-22-3';
 function hydrate(root){root.querySelectorAll('img[data-ref]:not([src]):not([data-l])').forEach(im=>{im.dataset.l='1';const r=im.dataset.ref;
  if(/^[lm]:/.test(r)&&im.closest('.grid')){im.decoding='async';thumbURL(r).then(u=>{if(u&&im.isConnected)im.src=u;else if(!u)loadRef(im,r)}).catch(()=>loadRef(im,r))}else loadRef(im,r)})}
 /* kleine versies van foto's voor het raster: scheelt veel geheugen op de telefoon */
@@ -1624,7 +1624,7 @@ function isoWeek(d0){const d=new Date(Date.UTC(d0.getFullYear(),d0.getMonth(),d0
 const spotNow=()=>{const wk=isoWeek(new Date()).k;return(S.settings.spot||[]).find(x=>x.w===wk)};
 const spotP=()=>{const e=spotNow(),p=e&&getP(e.pid);return p&&!p.archived?p:null};
 function spotHTML(){if(S.settings.spotOn===false)return'';const t=L(),p=spotP();
- if(!p)return S.plants.some(x=>!x.archived)?`<button class="spadd" data-a="sppick">${ic('spark')}<span>${esc(t.spPick)}</span></button>`:'';
+ if(!p)return'';
  return `<section class="spot2"><button class="spimg" data-a="open" data-id="${esc(p.id)}">${img(cardPh(p),dn(p))}<span class="spsh"></span><span class="sptag">${ic('spark')}${esc(t.spTag)}</span><span class="spnm"><b${p.nickname?'':` data-ab="${esc(abbr(p))}"`}>${esc(p.nickname||sci(p)||dn(p))}</b>${p.nickname&&sci(p)?`<i>${esc(sci(p))}</i>`:''}</span></button><button class="spchg" data-a="sppick" aria-label="${esc(t.spChg)}">${ic('edit')}</button></section>`}
 function spotPick(){const t=L(),cur=spotP(),ps=gridOrder().map(getP).filter(p=>p&&!p.archived);
  const el=openSheet(`${head(t.spPickT)}<div class="sppg">${ps.map(p=>`<button type="button" class="sppi" data-sp="${esc(p.id)}" aria-pressed="${!!cur&&cur.id===p.id}"><span class="ph">${img(cardPh(p),dn(p))}<span class="cnm"${p.nickname?'':` data-ab="${esc(abbr(p))}"`}>${esc(p.nickname||sci(p)||dn(p))}</span>${cur&&cur.id===p.id?`<span class="spok">${ic('check')}</span>`:''}</span></button>`).join('')}</div>
