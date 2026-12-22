@@ -790,7 +790,7 @@ body.moving .tabs,body.moving .fab{visibility:hidden}
 .spok{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff}.spok svg{width:14px;height:14px}
 @media(min-width:620px){.sppg{grid-template-columns:repeat(4,minmax(0,1fr))}.spimg{aspect-ratio:16/10}}
 /* names on the photo */
-.cnm{position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:2;display:block;max-width:100%;padding:3px 11px;border-radius:0;background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,.3) 55%,rgba(0,0,0,0));color:#fff;font-size:11.5px;font-weight:500;font-style:italic;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.cnm{position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:2;display:block;max-width:100%;padding:3px 13px;border-radius:0;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.36) 12px,rgba(0,0,0,.36) calc(100% - 12px),rgba(0,0,0,0));-webkit-mask-image:linear-gradient(rgba(0,0,0,0),#000 4px,#000 calc(100% - 4px),rgba(0,0,0,0));mask-image:linear-gradient(rgba(0,0,0,0),#000 4px,#000 calc(100% - 4px),rgba(0,0,0,0));color:#fff;font-size:11.5px;font-weight:500;font-style:italic;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 body.selmode #gridbox .cnm{max-width:calc(100% - 58px)}
 /* timeline: data changes */
 .entry.lg{margin-bottom:20px}.entry.lg::before{left:-21px;top:8px;width:8px;height:8px;border:0;background:color-mix(in srgb,var(--ink) 30%,transparent)}
@@ -879,8 +879,8 @@ body.selmode #gridbox .cnm{max-width:calc(100% - 58px)}
 .card .cxb,#gridbox .grid.c3 .card .cxb{top:6px}
 #gridbox .card .cck{top:6px;right:6px}#gridbox .grid.c3 .card .cck{top:5px;right:5px}
 .card .fstar,#gridbox .grid.c3 .card .fstar{left:auto;top:auto;right:6px;bottom:6px}.card .pupl~.fstar{right:38px}#gridbox .grid.c3 .card .fstar{right:5px;bottom:5px}
-body.selmode #gridbox .grid.c3 .cnm{max-width:calc(100% - 46px);padding:2px 5px}
-#gridbox .grid.c3 .cnm{font-size:10.5px;padding:2px 8px;top:2px;max-width:100%}
+body.selmode #gridbox .grid.c3 .cnm{max-width:calc(100% - 46px);padding:3px 7px;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.36) 6px,rgba(0,0,0,.36) calc(100% - 6px),rgba(0,0,0,0))}
+#gridbox .grid.c3 .cnm{font-size:10.5px;padding:3px 10px;top:2px;max-width:100%;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.36) 9px,rgba(0,0,0,.36) calc(100% - 9px),rgba(0,0,0,0))}
 </style>
 </head>
 <body>
@@ -1329,7 +1329,7 @@ function pickLog(m){try{const a=JSON.parse(localStorage.getItem('pklog')||'[]');
 function pickRecover(){try{const n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];pickLog('start '+(n?n.type:'?')+' '+BUILD)}catch{}let p=null;try{p=JSON.parse(localStorage.getItem('pick')||'null')}catch{}pickClear();if(!p||Date.now()-(+p.t||0)>5*60e3)return;pickLog('reload-during-pick '+p.f);
  const t=L();setTimeout(()=>toast(t.pickLost),700);if($('#sheet'))return;
  if(p.f==='plant'&&!p.pid)plantForm(null);else if(p.f==='wish'){S.view='wish';render();wishForm(null)}else if(p.f==='upd'&&p.pid){const pl=getP(p.pid);if(pl&&!pl.archived){S.prev='home';S.view='plant';S.pid=pl.id;render();updateForm(pl,null)}}}
-const BUILD='2026-12-22-4';
+const BUILD='2026-12-23-1';
 function hydrate(root){root.querySelectorAll('img[data-ref]:not([src]):not([data-l])').forEach(im=>{im.dataset.l='1';const r=im.dataset.ref;
  if(/^[lm]:/.test(r)&&im.closest('.grid')){im.decoding='async';thumbURL(r).then(u=>{if(u&&im.isConnected)im.src=u;else if(!u)loadRef(im,r)}).catch(()=>loadRef(im,r))}else loadRef(im,r)})}
 /* kleine versies van foto's voor het raster: scheelt veel geheugen op de telefoon */
