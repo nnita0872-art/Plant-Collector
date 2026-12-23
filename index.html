@@ -559,7 +559,7 @@ button.eh2{display:block;width:100%;text-align:left;color:inherit;padding:0}butt
 [data-app-theme=sp][data-view=settings] #view :is(.spcard,.panel,.duot){background:rgba(255,255,255,.04)}
 /* tab bar <-> + button: liquid merge */
 .tabs.gone{visibility:hidden;pointer-events:none}
-.tabs.away,.tabs.back{pointer-events:none}
+.tabs.away{pointer-events:none}
 .tabs.away .tab,.tabs.away .segi{opacity:0;transition:opacity .14s}
 .tabs.back .tab,.tabs.back .segi{animation:tabFade .5s ease-out both}
 @keyframes tabFade{0%,45%{opacity:0}100%{opacity:1}}
@@ -1150,8 +1150,14 @@ function fmt(s,long){const d=parse(s);const y=d.getFullYear()!==new Date().getFu
 
 /* ---------- storage ---------- */
 const IDB={db:null,
-open(){return new Promise((res,rej)=>{const r=indexedDB.open('plantdagboek',1);r.onupgradeneeded=()=>{const d=r.result;['plants','kv','photos'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
-run(st,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(st,mode);const q=fn(t.objectStore(st));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
+opening:null,
+open(){if(this.opening)return this.opening;this.opening=new Promise((res,rej)=>{const r=indexedDB.open('plantdagboek',1);r.onupgradeneeded=()=>{const d=r.result;['plants','kv','photos'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};
+  r.onsuccess=()=>{const d=r.result;d.onclose=()=>{if(this.db===d)this.db=null};d.onversionchange=()=>{try{d.close()}catch{}if(this.db===d)this.db=null};this.db=d;res()};r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))}).finally(()=>{this.opening=null});return this.opening},
+/* one transaction; if iOS closed the connection, open it again and retry once; give up after 12 s instead of hanging */
+async run(st,mode,fn,again){if(!this.db)await this.open();
+ try{return await new Promise((res,rej)=>{let t;try{t=this.db.transaction(st,mode)}catch(e){rej(e);return}const q=fn(t.objectStore(st));const to=setTimeout(()=>{try{t.abort()}catch{}rej(new Error('idb-timeout'))},12000);
+  t.oncomplete=()=>{clearTimeout(to);res(q.result)};t.onerror=()=>{clearTimeout(to);rej(t.error)};t.onabort=()=>{clearTimeout(to);rej(t.error||new Error('abort'))}})}
+ catch(e){if(again||(e&&e.name==='QuotaExceededError'))throw e;pickLog('idb retry '+(e&&(e.name||e.message)));try{this.db&&this.db.close()}catch{}this.db=null;return this.run(st,mode,fn,true)}},
 get(st,k){return this.run(st,'readonly',s=>s.get(k))},put(st,k,v){return this.run(st,'readwrite',s=>s.put(v,k))},
 del(st,k){return this.run(st,'readwrite',s=>s.delete(k))},all(st){return this.run(st,'readonly',s=>s.getAll())}};
 const mem=new Map(),urls=new Map(),srv=new Map(),PEND=new Map(),PDEL=new Set();
@@ -1261,7 +1267,10 @@ const img=(r,alt)=>r?`<img data-ref="${esc(r)}" alt="${esc(alt||'')}">`:ic('leaf
 const dueTxt=r=>{const t=L(),d=days(r.next,today());return d>0?`<span class="late">${esc(t.late(d))}</span>`:d===0?esc(t.today):esc(t.inDays(-d))};
 
 /* ---------- views ---------- */
-function render(){const v=$('#view'),t=L();
+addEventListener('error',e=>pickLog('ERR '+(e.message||'')+' @'+(e.lineno||'')));
+addEventListener('unhandledrejection',e=>{const r=e.reason;pickLog('ERR async '+(r&&(r.message||r.name)||r))});
+function render(){try{render0()}catch(err){pickLog('ERR render '+(err&&err.message));try{S.view='home';S.sel=null;S.moving=false;render0()}catch(e2){const v=$('#view');if(v)v.innerHTML=`<div class="center"><p>${esc(L().loadErr)}</p><button class="btn pri" onclick="location.reload()">${esc(L().retry)}</button></div>`}}}
+function render0(){const v=$('#view'),t=L();
  $('#tabs').innerHTML=[['home','pot',t.tP],['wish','heart',t.wish],['settings','gear',t.tS]].map(([k,i,l])=>`<button class="tab" data-a="tab" data-v="${k}" aria-current="${(S.view==='plant'?(S.prev&&S.prev!=='home'?'settings':'home'):S.view==='archive'?'settings':S.view)===k}">${ic(i)}<span>${esc(l)}</span></button>`).join('');
  const fab=$('#fab');fab.innerHTML=ic('plus');fab.setAttribute('aria-label',t.add);fab.hidden=!(S.ready&&(S.view!=='home'||S.plants.length));document.documentElement.dataset.view=S.view;navMorph(S.view==='home'||S.view==='settings'||S.view==='wish'||S.view==='pest');document.body.classList.toggle('moving',!!S.moving&&S.view==='home');moveBar();document.body.classList.toggle('selmode',!!S.sel&&(S.view==='home'||S.view==='wish'));
  segSync();
@@ -1331,7 +1340,7 @@ function pickLog(m){try{const a=JSON.parse(localStorage.getItem('pklog')||'[]');
 function pickRecover(){try{const n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];pickLog('start '+(n?n.type:'?')+' '+BUILD)}catch{}let p=null;try{p=JSON.parse(localStorage.getItem('pick')||'null')}catch{}pickClear();if(!p||Date.now()-(+p.t||0)>5*60e3)return;pickLog('reload-during-pick '+p.f);
  const t=L();setTimeout(()=>toast(t.pickLost),700);if($('#sheet'))return;
  if(p.f==='plant'&&!p.pid)plantForm(null);else if(p.f==='wish'){S.view='wish';render();wishForm(null)}else if(p.f==='upd'&&p.pid){const pl=getP(p.pid);if(pl&&!pl.archived){S.prev='home';S.view='plant';S.pid=pl.id;render();updateForm(pl,null)}}}
-const BUILD='2026-12-23-2';
+const BUILD='2026-12-23-3';
 function hydrate(root){root.querySelectorAll('img[data-ref]:not([src]):not([data-l])').forEach(im=>{im.dataset.l='1';const r=im.dataset.ref;
  if(/^[lm]:/.test(r)&&im.closest('.grid')){im.decoding='async';thumbURL(r).then(u=>{if(u&&im.isConnected)im.src=u;else if(!u)loadRef(im,r)}).catch(()=>loadRef(im,r))}else loadRef(im,r)})}
 /* kleine versies van foto's voor het raster: scheelt veel geheugen op de telefoon */
@@ -1517,14 +1526,17 @@ document.addEventListener('scroll',e=>{if(e.target.matches?.('.cats.seg'))S.cats
 
 /* ---------- tab bar melts into the + button (and grows back out of it) ---------- */
 let navOn=null;
+let navT=0;
+/* put the bottom bar in its final state (used after an animation, and to repair it when iOS skipped the animation) */
+function navFix(){const tb=$('#tabs');if(!tb||navOn===null)return;clearTimeout(navT);tb.classList.remove('away','back');tb.classList.toggle('gone',!navOn)}
 function navMorph(on){const tb=$('#tabs'),fab=$('#fab');if(!tb)return;
  if(navOn===null){navOn=on;tb.classList.toggle('gone',!on);return}
- if(on===navOn)return;navOn=on;
+ if(on===navOn){if(!tb.classList.contains('away')&&!tb.classList.contains('back')&&tb.classList.contains('gone')===on)navFix();return}navOn=on;
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
- tb.classList.remove('away','back');void tb.offsetWidth;
- if(reduce){tb.classList.toggle('gone',!on);return}
- if(on){tb.classList.remove('gone');tb.classList.add('back');tb.addEventListener('animationend',()=>tb.classList.remove('back'),{once:true})}
- else{tb.classList.add('away');tb.addEventListener('animationend',()=>{if(!navOn){tb.classList.add('gone');tb.classList.remove('away')}},{once:true})}
+ clearTimeout(navT);tb.classList.remove('away','back');void tb.offsetWidth;
+ if(reduce||document.hidden){navFix();return}
+ if(on){tb.classList.remove('gone');tb.classList.add('back');navT=setTimeout(navFix,950)}
+ else{tb.classList.add('away');navT=setTimeout(navFix,850)}
  if(fab&&!fab.hidden){fab.classList.remove('gulp');void fab.offsetWidth;fab.classList.add('gulp');setTimeout(()=>fab.classList.remove('gulp'),on?700:900)}}
 
 /* ---------- wishlist ---------- */
@@ -2260,21 +2272,23 @@ document.addEventListener('change',e=>{if(e.target.id==='sort'){S.settings.sort=
  else if(e.target.id==='smartcrop'){S.settings.smartCrop=e.target.checked;Store.saveSettings()}
  else if(e.target.id==='owndate'){S.settings.ownDate=e.target.checked;Store.saveSettings()}
  else if(e.target.id==='imp'){const f=e.target.files[0];e.target.value='';doImport(f)}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sgin'){e.preventDefault();A.addg();return}if(e.key!=='Escape')return;const d=document.querySelector('.layer.dlg');if(d){d.click();return}if(!document.querySelector('.viewer')&&$('#sheet')&&!$('#sheet').dataset.keep)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sgin'){e.preventDefault();A.addg();return}if(e.key!=='Escape')return;const d=document.querySelector('.layer.dlg');if(d){d.click();return}const fb=document.querySelector('.fbl');if(fb){fb.remove();return}if(!document.querySelector('.viewer')&&$('#sheet')&&!$('#sheet').dataset.keep)closeSheet()});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.acc')){if(d.open)S.open.add(d.dataset.k);else S.open.delete(d.dataset.k)}},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.flush){try{S.flush()}catch{}}});addEventListener('pagehide',()=>{if(S.flush){try{S.flush()}catch{}}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.ready&&!document.querySelector('.layer,.viewer'))render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;navFix();lock();if(S.ready&&!document.querySelector('.layer,.viewer'))render()});
+addEventListener('pageshow',e=>{if(e.persisted){navFix();lock()}});
 let lastDay=today();setInterval(()=>{if(!S.ready||document.hidden)return;if(today()!==lastDay){lastDay=today();if(!document.querySelector('.layer,.viewer')){const y=scrollY;render();scrollTo(0,y)}return}document.querySelectorAll('[data-age]').forEach(e=>{const p=getP(e.dataset.age);if(p){const v=ageTxt(L(),p);if(e.textContent!==v)e.textContent=v}})},20000);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',syncBar);syncBar();render();init();
 if(typeof claude==='undefined'&&location.protocol==='https:'){try{navigator.storage?.persist?.()}catch{}if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* buiten Claude: kijk of er een nieuwe versie online staat en ververs dan vanzelf (niet midden in een formulier) */
-if(typeof claude==='undefined'&&location.protocol==='https:'){let pend=false,run=false;
+if(typeof claude==='undefined'&&location.protocol==='https:'){let pend=false,run=false,etag0='';
  try{if(sessionStorage.getItem('upd')){sessionStorage.removeItem('upd');setTimeout(()=>toast(L().appUpd),600)}}catch{}
  const idle=()=>!$('#sheet')&&!document.querySelector('.crop')&&!S.busy&&!S.sel;
  const go=()=>{try{sessionStorage.setItem('upd','1')}catch{}location.reload()};
  const check=async()=>{if(run||document.hidden)return;if(pend){if(idle())go();return}run=true;
-  try{const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});if(r.ok){const m=(await r.text()).match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){navigator.serviceWorker?.getRegistration?.().then(g=>g&&g.update()).catch(()=>{});pend=true;if(idle())go()}}}catch{}finally{run=false}};
- setTimeout(check,4000);setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
+  try{let full=true;if(etag0){try{const h=await fetch('index.html?v='+Date.now(),{method:'HEAD',cache:'no-store'});const tag=h.ok&&(h.headers.get('etag')||h.headers.get('last-modified'));if(tag&&tag===etag0)full=false}catch{}}
+   if(full){const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});if(r.ok){etag0=r.headers.get('etag')||r.headers.get('last-modified')||'';const m=(await r.text()).match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD){navigator.serviceWorker?.getRegistration?.().then(g=>g&&g.update()).catch(()=>{});pend=true;if(idle())go()}}}}catch{}finally{run=false}};
+ setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
 }
 </script>
 </body>
