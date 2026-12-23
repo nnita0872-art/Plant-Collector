@@ -1391,7 +1391,7 @@ function pickLog(m){try{const a=JSON.parse(localStorage.getItem('pklog')||'[]');
 function pickRecover(){try{const n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];pickLog('start '+(n?n.type:'?')+' '+BUILD)}catch{}let p=null;try{p=JSON.parse(localStorage.getItem('pick')||'null')}catch{}pickClear();if(!p||Date.now()-(+p.t||0)>5*60e3)return;pickLog('reload-during-pick '+p.f);
  const t=L();setTimeout(()=>toast(t.pickLost),700);if($('#sheet'))return;
  if(p.f==='plant'&&!p.pid)plantForm(null);else if(p.f==='wish'){S.view='wish';render();wishForm(null)}else if(p.f==='upd'&&p.pid){const pl=getP(p.pid);if(pl&&!pl.archived){S.prev='home';S.view='plant';S.pid=pl.id;render();updateForm(pl,null)}}}
-const BUILD='2026-12-23-22';
+const BUILD='2026-12-23-23';
 function hydrate(root){root.querySelectorAll('img[data-ref]:not([src]):not([data-l])').forEach(im=>{im.dataset.l='1';const r=im.dataset.ref;
  if(/^[lm]:/.test(r)&&im.closest('.grid,.sppg')){im.decoding='async';thumbURL(r).then(u=>{if(u&&im.isConnected)im.src=u;else if(!u)loadRef(im,r)}).catch(()=>loadRef(im,r))}else loadRef(im,r)})}
 /* kleine versies van foto's voor het raster: scheelt veel geheugen op de telefoon */
@@ -1425,8 +1425,8 @@ const tprev=()=>`<span class="cnm tprev" aria-hidden="true">${esc(L().testT)}</s
 /* wishlist name: shorten the first word (the genus) when it does not fit */
 const wab=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>1&&w[0]?w[0].charAt(0).toUpperCase()+'. '+w.slice(1).join(' '):String(n||'')};
 const abbr=p=>p.genus&&p.species?p.genus.trim().charAt(0).toUpperCase()+'. '+p.species:sci(p);
-/* favourite star on the photo: rings around the same shape, so the dark edge is equally thick everywhere, also at the points */
-const FSTAR=(d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${[[6.6,.14],[5.2,.24],[3.8,.4]].map(([w,o])=>`<path d="${d}" style="fill:none;stroke:#000;stroke-width:${w};stroke-opacity:${o};stroke-linejoin:round"/>`).join('')}<path d="${d}" style="stroke-width:1.8;stroke-linejoin:round"/></svg>`)('M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.9z');
+/* favourite star on the photo: one line around the same shape, so the dark edge is equally thick everywhere, also at the points */
+const FSTAR=(d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${[[3.8,.6]].map(([w,o])=>`<path d="${d}" style="fill:none;stroke:#000;stroke-width:${w};stroke-opacity:${o};stroke-linejoin:round"/>`).join('')}<path d="${d}" style="stroke-width:1.8;stroke-linejoin:round"/></svg>`)('M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.9z');
 const cardHTML=p=>`<button class="card${S.sel&&S.sel.has(p.id)?' picked':''}" data-a="open" data-id="${esc(p.id)}"><div class="ph">${img(cardPh(p),dn(p))}${sci(p)?`<span class="cnm" data-ab="${esc(abbr(p))}">${esc(sci(p))}</span>`:''}${PEND.has(p.id)?`<span class="pupl" data-pend="${esc(p.id)}"><span class="spin sm"></span></span>`:''}${p.fav||p.stage==='recov'?`<span class="cbdg">${p.stage==='recov'?`<span class="rbadge">${esc(L().recS)}</span>`:''}${p.fav?`<span class="fstar" aria-label="${esc(L().favL)}">${FSTAR}</span>`:''}</span>`:''}</div><span class="cck" aria-hidden="true">${ic('check')}</span>${p.archived?`<div class="cm">${esc(L().reasons[p.archived.reason])}</div>`:''}</button>`;
 function gridHTML(){const t=L(),q=S.q.trim().toLowerCase();
  if(S.cat==='gen')S.cat='all';let list=S.plants.filter(p=>!p.archived&&(S.cat==='all'||catOf(p)===S.cat)&&(!S.stg||p.stage===S.stg));
