@@ -1,4 +1,4 @@
-const C='plantdagboek-v20',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const C='plantdagboek-v21',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 /* removes every older cache, including the piles of index.html?v=... copies older versions kept */
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>caches.open(C)).then(c=>c.keys().then(ks=>Promise.all(ks.filter(q=>new URL(q.url).search).map(q=>c.delete(q))))));self.clients.claim()});
