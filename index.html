@@ -752,7 +752,7 @@ body.moving #gridbox .card:nth-child(2n){animation-delay:-.16s}
 body.moving #gridbox .card.drag{animation:none;z-index:20;position:relative;transition:none;filter:drop-shadow(0 12px 22px rgba(0,0,0,.35))}
 .pic .rc{position:absolute;left:4px;top:4px;z-index:3;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff}.pic .rc svg{width:17px;height:17px}
 .pics:not(.one) .pic .rc{width:28px;height:28px;left:5px;top:5px}.pics:not(.one) .pic .rc svg{width:15px;height:15px}
-.rbadge{min-width:0;height:22px;line-height:22px;padding:0 9px 0 10px;border-radius:0 11px 0 0;font-size:11px;font-weight:600;color:#fff;background:rgba(206,58,53,.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rbadge{position:relative;z-index:1;min-width:0;height:17px;line-height:18px;padding:0 6px 0 8px;border-radius:0 8px 0 0;font-size:9.5px;font-weight:650;color:#fff;background:rgba(206,58,53,.92);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cats.seg .xchip{margin-left:6px}
 /* stage filter row */
 .sortbar.sb3{max-width:420px;margin:-8px auto 12px}.sb3 .sopt{white-space:nowrap;padding:0 6px}
@@ -774,10 +774,10 @@ body.moving #gridbox .card.drag{animation:none;z-index:20;position:relative;tran
 .stdone{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:40px}.stdone .btn{margin-top:14px;min-width:180px}
 .stok{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--pri,var(--acc));color:#fff}.stok svg{width:32px;height:32px}
 .f:has(>.favt){margin-top:8px}.favt{display:inline-flex;align-items:center;gap:6px}.favt svg{width:17px;height:17px}.favt[aria-pressed=true] svg{fill:currentColor}
-.cbdg{position:absolute;left:0;right:7px;bottom:0;z-index:2;display:flex;align-items:center;gap:5px;pointer-events:none}.pupl~.cbdg{right:38px}
-.fstar{position:relative;flex:none;width:22px;height:22px;display:grid;place-items:center;color:#ffd166}.fstar:first-child{margin:0 0 5px 6px}
-.fstar::before{content:"";position:absolute;inset:-7px;background:radial-gradient(closest-side,rgba(0,0,0,.38),rgba(0,0,0,.26) 45%,rgba(0,0,0,.08) 78%,rgba(0,0,0,0))}
-.fstar svg{position:relative;width:18px;height:18px;fill:currentColor;stroke:currentColor}
+.cbdg{position:absolute;left:0;right:7px;bottom:0;z-index:2;display:flex;align-items:center;gap:4px;pointer-events:none}.pupl~.cbdg{right:38px}
+.fstar{position:relative;flex:none;width:22px;height:17px;display:grid;place-items:center;color:#ffd166}.fstar:first-child{margin:0 0 7px 6px}
+.fstar::before{content:"";position:absolute;left:50%;top:50%;width:42px;height:42px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,.44) 45%,rgba(0,0,0,.13) 78%,rgba(0,0,0,0))}
+.fstar svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);width:18px;height:18px;fill:currentColor;stroke:currentColor}
 .ptags{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 0 0}.ptag{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:650;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}.ptag svg{width:13px;height:13px;fill:currentColor}
 /* header search right of title */
 .homeh .hsrch{position:absolute;right:-6px;top:calc(50% - 20px);transform:none;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:50%;color:var(--mute)}.homeh .hsrch svg{width:21px;height:21px}.homeh .hsrch[aria-pressed=true]{color:var(--acc)}
@@ -904,9 +904,9 @@ body.selmode #gridbox .cnm{padding-left:8px;padding-right:32px}
 #gridbox .grid.c3 .ctx{height:16px;margin-bottom:3px;padding:0 1px}
 #gridbox .grid.c3 .cs{font-size:11.5px;line-height:16px;letter-spacing:-.01em;margin:0}
 #gridbox .grid.c3 .ph{border-radius:12px}
-#gridbox .grid.c3 .cbdg{right:5px;gap:3px}#gridbox .grid.c3 .fstar{width:18px;height:18px}#gridbox .grid.c3 .fstar svg{width:15px;height:15px}#gridbox .grid.c3 .fstar::before{inset:-5px}#gridbox .grid.c3 .fstar:first-child{margin:0 0 4px 4px}
+#gridbox .grid.c3 .cbdg{right:5px;gap:3px}#gridbox .grid.c3 .fstar{width:18px;height:15px}#gridbox .grid.c3 .fstar svg{width:15px;height:15px}#gridbox .grid.c3 .fstar::before{width:34px;height:34px}#gridbox .grid.c3 .fstar:first-child{margin:0 0 4px 4px}
 #gridbox .grid.c3 .cck{right:5px;top:24px;width:22px;height:22px}#gridbox .grid.c3 .cck svg{width:13px;height:13px}
-#gridbox .grid.c3 .rbadge{height:18px;line-height:18px;padding:0 7px 0 8px;border-radius:0 9px 0 0;font-size:9.5px}
+#gridbox .grid.c3 .rbadge{height:15px;line-height:16px;padding:0 5px 0 6px;border-radius:0 7px 0 0;font-size:8.5px}
 #gridbox .grid.c3 .cxb{top:22px}
 /* bulk: prullenbak naast Klaar */
 .ctop.hastr{position:relative}.ctop.hastr b{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
@@ -1392,7 +1392,7 @@ function pickLog(m){try{const a=JSON.parse(localStorage.getItem('pklog')||'[]');
 function pickRecover(){try{const n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];pickLog('start '+(n?n.type:'?')+' '+BUILD)}catch{}let p=null;try{p=JSON.parse(localStorage.getItem('pick')||'null')}catch{}pickClear();if(!p||Date.now()-(+p.t||0)>5*60e3)return;pickLog('reload-during-pick '+p.f);
  const t=L();setTimeout(()=>toast(t.pickLost),700);if($('#sheet'))return;
  if(p.f==='plant'&&!p.pid)plantForm(null);else if(p.f==='wish'){S.view='wish';render();wishForm(null)}else if(p.f==='upd'&&p.pid){const pl=getP(p.pid);if(pl&&!pl.archived){S.prev='home';S.view='plant';S.pid=pl.id;render();updateForm(pl,null)}}}
-const BUILD='2026-12-23-17';
+const BUILD='2026-12-23-18';
 function hydrate(root){root.querySelectorAll('img[data-ref]:not([src]):not([data-l])').forEach(im=>{im.dataset.l='1';const r=im.dataset.ref;
  if(/^[lm]:/.test(r)&&im.closest('.grid,.sppg')){im.decoding='async';thumbURL(r).then(u=>{if(u&&im.isConnected)im.src=u;else if(!u)loadRef(im,r)}).catch(()=>loadRef(im,r))}else loadRef(im,r)})}
 /* kleine versies van foto's voor het raster: scheelt veel geheugen op de telefoon */
