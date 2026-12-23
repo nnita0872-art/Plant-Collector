@@ -835,7 +835,7 @@ body.moving .tabs,body.moving .fab{visibility:hidden}
 .spok{position:absolute;right:7px;bottom:7px;z-index:1;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25);color:transparent}.sppi[aria-pressed=true] .spok{border-color:var(--acc);background:var(--acc);color:var(--on)}.spok svg{width:14px;height:14px}
 @media(min-width:620px){.sppg{grid-template-columns:repeat(3,minmax(0,1fr))}.spimg{aspect-ratio:16/10}}
 /* names on the photo. Whole-pixel height and no-repeat: with a fractional height iOS repeats the gradient and draws a dark line under it */
-.cnm{position:absolute;left:0;right:0;top:0;z-index:2;display:block;padding:2.5px 8px 26.5px;background:linear-gradient(rgba(0,0,0,.64),rgba(0,0,0,.5) 38%,rgba(0,0,0,.2) 74%,rgba(0,0,0,0)) 0 0/100% calc(100% - 1px) no-repeat;color:#fff;font-size:12.5px;font-weight:600;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
+.cnm{position:absolute;left:0;right:0;top:0;z-index:2;display:block;padding:2.5px 8px 3.5px;background:linear-gradient(rgba(0,0,0,.64),rgba(0,0,0,.52) 52%,rgba(0,0,0,.24) 82%,rgba(0,0,0,0)) 0 0/100% calc(100% - 1px) no-repeat;color:#fff;font-size:12.5px;font-weight:600;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
 body.selmode #gridbox .cnm{padding-left:8px;padding-right:32px}
 /* timeline: data changes */
 .entry.lg{margin-bottom:20px}.entry.lg::before{left:-21px;top:8px;width:8px;height:8px;border:0;background:color-mix(in srgb,var(--ink) 30%,transparent)}
@@ -925,11 +925,11 @@ body.selmode #gridbox .cnm{padding-left:8px;padding-right:32px}
 #gridbox .card .cck{top:6px;right:6px}#gridbox .grid.c3 .card .cck{top:5px;right:5px}
 
 
-#gridbox .grid.c3 .cnm{font-size:11px;line-height:15px;padding:2px 5px 20px}
+#gridbox .grid.c3 .cnm{font-size:11px;line-height:15px;padding:2px 5px 2px}
 body.selmode #gridbox .grid.c3 .cnm{padding-left:5px;padding-right:26px}
 /* "Test titel" preview: identical to the card title, scaled with the photo */
 .pics.one .pic,.pthumb,.cframe{container-type:inline-size}
-.cnm.tprev{font-size:7.3cqw;line-height:1.35;padding:1.5cqw 4.7cqw 15.2cqw}
+.cnm.tprev{font-size:7.3cqw;line-height:1.35;padding:1.5cqw 4.7cqw 2.1cqw}
 .cframe .tprev{z-index:1}.pthumb{position:relative}
 .ovdl{margin:2px 0 14px}.ovdl .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}.ovdl .btn svg{width:17px;height:17px}
 </style>
@@ -1391,7 +1391,7 @@ function pickLog(m){try{const a=JSON.parse(localStorage.getItem('pklog')||'[]');
 function pickRecover(){try{const n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];pickLog('start '+(n?n.type:'?')+' '+BUILD)}catch{}let p=null;try{p=JSON.parse(localStorage.getItem('pick')||'null')}catch{}pickClear();if(!p||Date.now()-(+p.t||0)>5*60e3)return;pickLog('reload-during-pick '+p.f);
  const t=L();setTimeout(()=>toast(t.pickLost),700);if($('#sheet'))return;
  if(p.f==='plant'&&!p.pid)plantForm(null);else if(p.f==='wish'){S.view='wish';render();wishForm(null)}else if(p.f==='upd'&&p.pid){const pl=getP(p.pid);if(pl&&!pl.archived){S.prev='home';S.view='plant';S.pid=pl.id;render();updateForm(pl,null)}}}
-const BUILD='2026-12-23-27';
+const BUILD='2026-12-23-28';
 function hydrate(root){root.querySelectorAll('img[data-ref]:not([src]):not([data-l])').forEach(im=>{im.dataset.l='1';const r=im.dataset.ref;
  if(/^[lm]:/.test(r)&&im.closest('.grid,.sppg')){im.decoding='async';thumbURL(r).then(u=>{if(u&&im.isConnected)im.src=u;else if(!u)loadRef(im,r)}).catch(()=>loadRef(im,r))}else loadRef(im,r)})}
 /* kleine versies van foto's voor het raster: scheelt veel geheugen op de telefoon */
