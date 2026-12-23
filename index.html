@@ -253,6 +253,8 @@ input[type=date].in{text-align:left}
 input[type=date].in::-webkit-date-and-time-value{text-align:left}
 textarea.in{min-height:92px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips[data-for=stage],.bch[data-k=stage],.stch{flex-wrap:nowrap;gap:5px}
+:is(.chips[data-for=stage],.bch[data-k=stage],.stch) .chip{flex:1 1 auto;min-width:0;padding:0 5px;min-height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip{padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;min-height:38px}
 .chip[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
 .pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1294,7 +1296,7 @@ const NOID='Noid',isNoid=g=>String(g||'').trim().toLowerCase()===NOID.toLowerCas
 function gUse(){const u={};for(const p of S.plants){const k=String(p.genus||'').toLowerCase();if(k)u[k]=(u[k]||0)+1}return u}
 function bqNext(q){q.i++;while(q.i<q.ids.length){const n=getP(q.ids[q.i]);if(n&&!n.archived){S.bq=q;setTimeout(()=>plantForm(n),120);return}q.i++}S.bq=null;toast(L().bDone)}
 function bulkForm(ps){const t=L(),stg=Object.entries(t.stages);
- const el=openSheet(`<form id="bf">${head(t.bTitle(ps.length))}
+ const el=openSheet(`<form id="bf" novalidate>${head(t.bTitle(ps.length))}
   <p class="sub bsub">${esc(t.bSub)}</p>
   <div class="f"><span class="blab">${esc(t.stage)}</span><div class="chips bch" data-k="stage">${stg.map(([k,l])=>`<button type="button" class="chip" data-v="${k}" aria-pressed="false">${esc(l)}</button>`).join('')}</div></div>
   <div class="f"><span class="blab">${esc(t.favL)}</span><div class="chips bch" data-k="fav"><button type="button" class="chip" data-v="1" aria-pressed="false">${ic('star')}${esc(t.bFavOn)}</button><button type="button" class="chip" data-v="0" aria-pressed="false">${esc(t.bFavOff)}</button></div></div>
@@ -1329,7 +1331,7 @@ function pickLog(m){try{const a=JSON.parse(localStorage.getItem('pklog')||'[]');
 function pickRecover(){try{const n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];pickLog('start '+(n?n.type:'?')+' '+BUILD)}catch{}let p=null;try{p=JSON.parse(localStorage.getItem('pick')||'null')}catch{}pickClear();if(!p||Date.now()-(+p.t||0)>5*60e3)return;pickLog('reload-during-pick '+p.f);
  const t=L();setTimeout(()=>toast(t.pickLost),700);if($('#sheet'))return;
  if(p.f==='plant'&&!p.pid)plantForm(null);else if(p.f==='wish'){S.view='wish';render();wishForm(null)}else if(p.f==='upd'&&p.pid){const pl=getP(p.pid);if(pl&&!pl.archived){S.prev='home';S.view='plant';S.pid=pl.id;render();updateForm(pl,null)}}}
-const BUILD='2026-12-23-1';
+const BUILD='2026-12-23-2';
 function hydrate(root){root.querySelectorAll('img[data-ref]:not([src]):not([data-l])').forEach(im=>{im.dataset.l='1';const r=im.dataset.ref;
  if(/^[lm]:/.test(r)&&im.closest('.grid')){im.decoding='async';thumbURL(r).then(u=>{if(u&&im.isConnected)im.src=u;else if(!u)loadRef(im,r)}).catch(()=>loadRef(im,r))}else loadRef(im,r)})}
 /* kleine versies van foto's voor het raster: scheelt veel geheugen op de telefoon */
@@ -1533,7 +1535,7 @@ function wishHTML(){const t=L(),L2=wishes();
  :`<div class="empty"><p class="sub">${esc(t.wishEmpty)}</p><button class="btn pri" data-a="add">${esc(t.wishNew)}</button></div>`}`}
 async function saveWish(list){S.settings.wish=list;await Store.saveSettings()}
 function wishForm(w){const t=L(),st={old:w?.photo?[w.photo]:[],pics:[],removed:[]};
- const el=openSheet(`<form id="wf">${head(w?t.wishEdit:t.wishNew)}<div class="f"><div class="pics one" id="pics"></div></div>
+ const el=openSheet(`<form id="wf" novalidate>${head(w?t.wishEdit:t.wishNew)}<div class="f"><div class="pics one" id="pics"></div></div>
  <div class="f fx"><input class="in" name="name" autocapitalize="words" maxlength="40" value="${esc(w?.name||'')}" placeholder="${esc(t.wishNamePH)}" aria-label="${esc(t.wishNamePH)}" autocomplete="off"></div>
  <div class="f"><textarea class="in tl2" name="note" rows="2" maxlength="200" placeholder="${esc(t.wishNotePH)}" aria-label="${esc(t.wishNotePH)}">${esc(w?.note||'')}</textarea></div>
  ${w?`<div class="wbtns"><button type="button" class="btn wcol">${ic('pot')}<span>${esc(t.wishToCol)}</span></button><button type="button" class="btn red wdel">${esc(t.del)}</button></div>`:''}${foot(w?t.save:t.addBtn)}</form>`,true);
@@ -1728,7 +1730,7 @@ function pestHTML(){const t=L(),list=(S.settings.pests||[]).slice().sort((a,b)=>
  ${list.length?`<div class="grid sm wgrid">${list.map(w=>`<button class="card wcard" data-a="pedit" data-id="${esc(w.id)}"><div class="ctx"><div class="cs">${esc(w.name)}</div></div>${w.photo?`<div class="ph">${img(w.photo,w.name)}</div>`:pinfo(w)}</button>`).join('')}</div>`
  :`<div class="empty pempty"><p>${esc(t.pestEmpty)}</p></div>`}</div>`}
 function pestForm(w){const t=L(),st={old:w?.photo?[w.photo]:[],pics:[],removed:[],opt:true};
- const el=openSheet(`<form id="wf">${head(w?t.pestEdit:t.pestNew)}<div class="f"><div class="pics one" id="pics"></div></div>
+ const el=openSheet(`<form id="wf" novalidate>${head(w?t.pestEdit:t.pestNew)}<div class="f"><div class="pics one" id="pics"></div></div>
  <div class="f fx"><input class="in" name="name" autocapitalize="words" maxlength="40" value="${esc(w?.name||'')}" placeholder="${esc(t.pestNamePH)}" aria-label="${esc(t.pestNamePH)}" autocomplete="off"></div>
  <div class="f"><div class="mhead pforh">${esc(t.pFor)}</div><div class="chips pfor" id="pfor">${PESTS.map(p=>`<button type="button" class="chip" data-v="${p.id}" aria-pressed="${(w?.for||[]).includes(p.id)}">${esc(px(p.n))}</button>`).join('')}</div></div>
  <div class="f"><textarea class="in tl2" name="note" rows="2" maxlength="300" placeholder="${esc(t.pestNotePH)}" aria-label="${esc(t.pestNotePH)}">${esc(w?.note||'')}</textarea></div>
@@ -1852,8 +1854,12 @@ function picsUI(el,st,multi){const t=L(),MAX=4;
   if(multi&&n>1){const h=document.createElement('p');h.className='sub mh';h.textContent=t.mainHint;el.parentNode.querySelector('.mh')?.remove();el.insertAdjacentElement('afterend',h)}else el.parentNode?.querySelector('.mh')?.remove();
   el.querySelectorAll('.pic.pk').forEach(d=>d.onclick=e=>{if(e.target.closest('.x'))return;const k=d.dataset.m,i=+k.slice(1);st.main=k[0]==='o'?st.old[i]:st.pics[i];draw();st.chg&&st.chg()});
   el.querySelectorAll('.rc').forEach(b=>b.onclick=async e=>{e.stopPropagation();if(st.busy)return;const k=b.dataset.i,i=+k.slice(1),old=k[0]==='o'?st.old[i]:null,x=old?null:st.pics[i];
-   try{const src=x?(x.src||x.blob||(x.ref?await Store.blob(x.ref):null)):await Store.blob(old);if(!src)return;const nb=await cropFile(src,x&&x.src?(x.crop?{init:x.crop}:{}):{plain:true});if(!nb)return;
-    const n={blob:nb,url:URL.createObjectURL(nb),src:x&&x.src||src,crop:x&&x.src?nb.crop:null};const wasMain=st.main===(old||x);
+   try{const og=old&&st.origMap&&st.origMap[old]&&st.origMap[old].o?st.origMap[old]:null;let src=null,opt={plain:true},useO=false;
+    if(x){src=x.src||x.blob||(x.ref?await Store.blob(x.ref):null);opt=x.src?(x.crop?{init:x.crop}:{}):{plain:true}}
+    else if(og){try{src=await Store.blob(og.o)}catch{src=null}if(src){opt=og.c?{init:og.c}:{};useO=true}}
+    if(!src&&old){src=await Store.blob(old);opt={plain:true}}if(!src)return;const nb=await cropFile(src,opt);if(!nb)return;
+    const n={blob:nb,url:URL.createObjectURL(nb),src:x&&x.src||src,crop:x?(x.src?nb.crop:null):(st.origMap?nb.crop:null)};
+    if(useO){n.op=Promise.resolve(og.o);(st.keepO=st.keepO||new Set).add(og.o)}else if(x&&x.src&&x.op)n.op=x.op;const wasMain=st.main===(old||x);
     if(old){st.removed.push(old);st.old.splice(i,1);st.pics.push(n)}else{if(x.url)URL.revokeObjectURL(x.url);if(x.p&&st.chg)x.p.then(r=>r&&Store.delPhoto(r)).catch(()=>{});st.pics[i]=n}
     if(wasMain)st.main=n;draw();st.chg&&st.chg(true)}catch{toast(t.photoFail)}});
   el.querySelectorAll('.x').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.i,i=+k.slice(1);if(k[0]==='o'){st.removed.push(st.old[i]);st.old.splice(i,1)}else{const x=st.pics[i];if(x.url)URL.revokeObjectURL(x.url);if(x.p&&st.chg)x.p.then(r=>r&&Store.delPhoto(r)).catch(()=>{});st.pics.splice(i,1)}draw();st.chg&&st.chg(true)})};
@@ -1926,7 +1932,7 @@ function busyBtn(f,on){const b=f.querySelector('.save');if(b){if(on)b.dataset.l=
 
 /* ---------- forms ---------- */
 function plantForm(p,pre){const t=L(),st={old:[],pics:[],removed:[]},own=true;if(S.bq&&(!p||S.bq.ids[S.bq.i]!==p.id))S.bq=null;
- const el=openSheet(`<form id="pf">${head(p?(S.bq?t.editP+'  '+(S.bq.i+1)+'/'+S.bq.ids.length:t.editP):t.newP)}${p?`<div class="f pedit"><div class="pthumb">${cover(p)?img(cover(p),''):ic('leaf')}</div><div class="pbtns">${cover(p)?`<button type="button" class="btn" id="precrop">${ic('crop')}<span>${esc(t.phCrop)}</span></button>`:''}<label class="btn prepl">${ic('cam')}<span>${esc(cover(p)?t.phRepl:t.addPhoto)}</span><input type="file" accept="image/*" id="prepl"></label></div></div>`:`<div class="f"><div class="pics one" id="pics"></div></div>`}
+ const el=openSheet(`<form id="pf" novalidate>${head(p?(S.bq?t.editP+'  '+(S.bq.i+1)+'/'+S.bq.ids.length:t.editP):t.newP)}${p?`<div class="f pedit"><div class="pthumb">${cover(p)?img(cover(p),''):ic('leaf')}</div><div class="pbtns">${cover(p)?`<button type="button" class="btn" id="precrop">${ic('crop')}<span>${esc(t.phCrop)}</span></button>`:''}<label class="btn prepl">${ic('cam')}<span>${esc(cover(p)?t.phRepl:t.addPhoto)}</span><input type="file" accept="image/*" id="prepl"></label></div></div>`:`<div class="f"><div class="pics one" id="pics"></div></div>`}
  <div class="f fx gp"><input type="hidden" name="genus" value="${esc(p?.genus||'')}"><div class="in gfield" id="gbtn" role="button" tabindex="0" aria-haspopup="listbox" aria-label="${esc(t.genus)}"><span class="gv"></span><span class="gdot" aria-hidden="true"></span><button type="button" class="gx" aria-label="${esc(t.remove)}">${ic('x')}</button></div><div class="gmenu" id="gmenu" role="listbox"></div></div>
  <div class="f fx"><input class="in" name="species" autocapitalize="words" maxlength="60" value="${esc(p?.species||'')}" placeholder="${esc(t.speciesPH)}" aria-label="${esc(t.species)}" autocomplete="off"></div>
  <div class="f fx"><input class="in" name="nickname" autocapitalize="words" maxlength="25" value="${esc(p?.nickname||'')}" placeholder="${esc(t.nickPH)}" aria-label="${esc(t.nick)}" autocomplete="off"><small class="nkw"${(p?.nickname||'').length>=15?'':' hidden'}>${esc(t.nickLong)}</small></div>
@@ -1958,7 +1964,7 @@ function plantForm(p,pre){const t=L(),st={old:[],pics:[],removed:[]},own=true;if
    u.orig=u.orig||{};const prev=old&&u.orig[old];if(old)delete u.orig[old];
    if(srcF&&nb.crop){const o=await Store.putPhoto(await compress(srcF));u.orig[ref]={o,c:nb.crop};if(prev)dropO=prev.o}else if(prev&&nb.crop)u.orig[ref]={o:prev.o,c:nb.crop};else if(prev)dropO=prev.o;
    await Store.savePlant(p);if(old)Store.delPhoto(old);if(dropO)Store.delPhoto(dropO);cr=ref;th.innerHTML=img(ref,'');hydrate(th);toast(t.phDone);render()}catch(err){failMsg(err)}};
-  el.querySelector('#precrop')?.addEventListener('click',async()=>{try{const og=origOf(p,cr);if(og&&og.v.o){const b=await Store.blob(og.v.o);await apply(await cropFile(b,{init:og.v.c}))}else{const b=await Store.blob(cr);await apply(await cropFile(b,{plain:true}))}}catch{toast(t.photoFail)}});
+  el.querySelector('#precrop')?.addEventListener('click',async()=>{try{const og=origOf(p,cr);if(og&&og.v.o){const b=await Store.blob(og.v.o);await apply(await cropFile(b,{init:og.v.c}))}else{const b=await Store.blob(cr);await apply(await cropFile(b,{plain:true}),b)}}catch{toast(t.photoFail)}});
   el.querySelector('#prepl').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;try{await apply(await cropFile(f),f)}catch{toast(t.photoFail)}})}
  el.querySelector('.favt').addEventListener('click',e=>{const b=e.currentTarget,h=el.querySelector('[name=fav]'),on=h.value!=='1';
   if(on&&S.plants.filter(x=>x.fav&&x!==p&&!x.archived).length>=10){toast(t.favMax);return}h.value=on?'1':'';b.setAttribute('aria-pressed',on)});
@@ -1999,8 +2005,8 @@ function plantForm(p,pre){const t=L(),st={old:[],pics:[],removed:[]},own=true;if
   busyBtn(f,true);
   const o0={st:p.stage,sc:sci(p),nk:p.nickname||''},ls=logSnap(p);try{Object.assign(p,{nickname,genus,species,stage,note,since,fav});addLog(p,'stage',o0.st,stage);addLog(p,'name',o0.sc,sci(p));addLog(p,'nick',o0.nk,nickname);const s=p.updates.find(u=>u.start);if(s)s.date=since;await Store.savePlant(p);const q=S.bq;closeSheet();render();if(q&&q.ids[q.i]===p.id)bqNext(q)}
   catch(err){logBack(p,ls);failMsg(err);busyBtn(f,false)}}}
-function updateForm(p,u){const t=L(),st={old:u?[...u.photos]:[],pics:[],removed:[]};
- const el=openSheet(`<form id="uf">${head(u?t.editU:t.newU)}<div class="f"><div class="pics" id="pics"></div></div>
+function updateForm(p,u){const t=L(),st={old:u?[...u.photos]:[],pics:[],removed:[],origMap:u?.orig||{}};
+ const el=openSheet(`<form id="uf" novalidate>${head(u?t.editU:t.newU)}<div class="f"><div class="pics" id="pics"></div></div>
  <label class="f"><span>${esc(t.titleL)}</span><textarea class="in tl2" name="note" rows="2" placeholder="${esc(t.uNotePH)}">${esc(u?.note||'')}</textarea></label>
  ${u?.start?'':`<label class="f"><span>${esc(t.date)}</span><input class="in" type="date" name="date" max="${today()}" value="${esc(u?.date||today())}"></label>`}
  ${u&&!u.start?`<button type="button" class="btn danger full" id="delu">${ic('trash')}${esc(t.delU)}</button>`:''}${foot(u?t.save:t.upd)}</form>`,true);
@@ -2019,11 +2025,11 @@ function updateForm(p,u){const t=L(),st={old:u?[...u.photos]:[],pics:[],removed:
   try{const refs=await upAll(st);
    let all=[...st.old,...refs];if(st.main!=null){const mi=st.main&&typeof st.main==='object'?st.old.length+st.pics.indexOf(st.main):st.old.indexOf(st.main);if(mi>0)all.unshift(all.splice(mi,1)[0])}
    if(u){u.photos=all;u.note=note;if(!u.start)u.date=date;u.orig={...(u.orig||{}),...(st.orig||{})}}else p.updates.push({id:uid(),date,note,photos:all,orig:st.orig||{},start:false,createdAt:Date.now()});
-   const dropO=[];if(u)st.removed.forEach(r=>{if(u.orig&&u.orig[r]){dropO.push(u.orig[r].o);delete u.orig[r]}});
+   const dropO=[];if(u)st.removed.forEach(r=>{if(u.orig&&u.orig[r]){if(!(st.keepO&&st.keepO.has(u.orig[r].o)))dropO.push(u.orig[r].o);delete u.orig[r]}});
    await Store.savePlant(p);if(dr)dr.finish();st.removed.forEach(r=>Store.delPhoto(r));dropO.forEach(r=>Store.delPhoto(r));closeSheet();render()}
   catch(err){failMsg(err);busyBtn(f,false)}}}
 function remForm(p,r){const t=L(),DPRE=[2,3,7,14,30],txt0=r?.text||t.rPre[0],preT=t.rPre.includes(txt0),ev0=r?.every||7,preD=DPRE.includes(ev0);
- const el=openSheet(`<form id="rf">${head(r?t.editR:t.newR)}
+ const el=openSheet(`<form id="rf" novalidate>${head(r?t.editR:t.newR)}
  <div class="f"><span class="lb">${esc(t.rTask)}</span><input type="hidden" name="text" value="${esc(txt0)}">
  <div class="chips" data-for="text">${t.rPre.map(x=>`<button type="button" class="chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}<button type="button" class="chip plus" data-plus="rtc" aria-label="${esc(t.rCustPH)}">${preT?'+':esc(txt0)}</button></div>
  <input class="in cust" id="rtc" maxlength="40" placeholder="${esc(t.rCustPH)}" value="${preT?'':esc(txt0)}" autocomplete="off"${preT?' hidden':''}></div>
@@ -2045,7 +2051,7 @@ function remForm(p,r){const t=L(),DPRE=[2,3,7,14,30],txt0=r?.text||t.rPre[0],pre
   try{if(r)Object.assign(r,{text,every,next});else p.reminders.push({id:uid(),text,every,next});await Store.savePlant(p);closeSheet();render()}
   catch(err){failMsg(err);busyBtn(f,false)}}}
 function archForm(p){const t=L(),ps=Array.isArray(p)?p:[p];
- const el=openSheet(`<form id="af">${head(t.archT)}<div class="f"><span class="lb">${esc(t.reason)}</span><input type="hidden" name="reason" value="dead">
+ const el=openSheet(`<form id="af" novalidate>${head(t.archT)}<div class="f"><span class="lb">${esc(t.reason)}</span><input type="hidden" name="reason" value="dead">
  <div class="chips" data-for="reason">${Object.entries(t.reasons).map(([k,l])=>`<button type="button" class="chip" data-v="${k}">${esc(l)}</button>`).join('')}</div></div>
  <label class="f"><span>${esc(t.date)}</span><input class="in" type="date" name="date" max="${today()}" value="${today()}"></label>
  ${foot(t.arch)}</form>`,true);
