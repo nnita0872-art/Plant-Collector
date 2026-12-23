@@ -1358,7 +1358,7 @@ function pickLog(m){try{const a=JSON.parse(localStorage.getItem('pklog')||'[]');
 function pickRecover(){try{const n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];pickLog('start '+(n?n.type:'?')+' '+BUILD)}catch{}let p=null;try{p=JSON.parse(localStorage.getItem('pick')||'null')}catch{}pickClear();if(!p||Date.now()-(+p.t||0)>5*60e3)return;pickLog('reload-during-pick '+p.f);
  const t=L();setTimeout(()=>toast(t.pickLost),700);if($('#sheet'))return;
  if(p.f==='plant'&&!p.pid)plantForm(null);else if(p.f==='wish'){S.view='wish';render();wishForm(null)}else if(p.f==='upd'&&p.pid){const pl=getP(p.pid);if(pl&&!pl.archived){S.prev='home';S.view='plant';S.pid=pl.id;render();updateForm(pl,null)}}}
-const BUILD='2026-12-23-7';
+const BUILD='2026-12-23-8';
 function hydrate(root){root.querySelectorAll('img[data-ref]:not([src]):not([data-l])').forEach(im=>{im.dataset.l='1';const r=im.dataset.ref;
  if(/^[lm]:/.test(r)&&im.closest('.grid')){im.decoding='async';thumbURL(r).then(u=>{if(u&&im.isConnected)im.src=u;else if(!u)loadRef(im,r)}).catch(()=>loadRef(im,r))}else loadRef(im,r)})}
 /* kleine versies van foto's voor het raster: scheelt veel geheugen op de telefoon */
@@ -1470,9 +1470,9 @@ function settingsHTML(){const t=L(),s=S.settings,by={};
 const FB={rows:[],admin:false,me:null,msg:'',busy:false,closing:null};
 const fbCol=()=>S.db.collection('feedback');
 /* the owner's feedback database (Supabase). url + public key; everything else is protected by the database itself */
-const SB={url:'',key:''};
+const SB={url:'https://aalqvvkjmsfxgtprtboi.supabase.co',key:'sb_publishable_1p2Rc8ZI6CEkuQybbn9-rA_kzNU653w'};
 const sbOn=()=>!S.db&&!!(SB.url&&SB.key);
-async function sbRpc(fn,args){const r=await timeout(fetch(SB.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+SB.key},body:JSON.stringify(args||{})}),12000);
+async function sbRpc(fn,args){const r=await timeout(fetch(SB.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'Content-Type':'application/json',apikey:SB.key},SB.key.startsWith('eyJ')?{Authorization:'Bearer '+SB.key}:{}),body:JSON.stringify(args||{})}),12000);
  const tx=await r.text();let v=null;try{v=tx?JSON.parse(tx):null}catch{}if(!r.ok)throw Object.assign(new Error('sb'),{status:r.status,body:v});return v}
 function fbDev(){let d=S.settings.fbDev;if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(d||'')){
  d=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));S.settings.fbDev=d;try{Store.saveSettings()}catch{}}return d}
