@@ -895,7 +895,7 @@ body.selmode #gridbox .cnm{max-width:calc(100% - 58px)}
 .sbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.sbtns .btn{min-width:0;justify-content:center;text-align:center;padding-left:10px;padding-right:10px}
 @media (max-width:600px){.nag p{flex-basis:100%}.nag .btn{flex:1 1 0;justify-content:center}}
 /* cards v2: title sits on the photo */
-.card .ctx{display:none}
+.card .ctx{display:none}.card[data-a=pedit] .ctx{display:block}
 .card .cxb,#gridbox .grid.c3 .card .cxb{top:6px}
 #gridbox .card .cck{top:6px;right:6px}#gridbox .grid.c3 .card .cck{top:5px;right:5px}
 .card .fstar,#gridbox .grid.c3 .card .fstar{left:auto;top:auto;right:6px;bottom:6px}.card .pupl~.fstar{right:38px}#gridbox .grid.c3 .card .fstar{right:5px;bottom:5px}
@@ -1365,7 +1365,7 @@ function pickLog(m){try{const a=JSON.parse(localStorage.getItem('pklog')||'[]');
 function pickRecover(){try{const n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];pickLog('start '+(n?n.type:'?')+' '+BUILD)}catch{}let p=null;try{p=JSON.parse(localStorage.getItem('pick')||'null')}catch{}pickClear();if(!p||Date.now()-(+p.t||0)>5*60e3)return;pickLog('reload-during-pick '+p.f);
  const t=L();setTimeout(()=>toast(t.pickLost),700);if($('#sheet'))return;
  if(p.f==='plant'&&!p.pid)plantForm(null);else if(p.f==='wish'){S.view='wish';render();wishForm(null)}else if(p.f==='upd'&&p.pid){const pl=getP(p.pid);if(pl&&!pl.archived){S.prev='home';S.view='plant';S.pid=pl.id;render();updateForm(pl,null)}}}
-const BUILD='2026-12-23-9';
+const BUILD='2026-12-23-10';
 function hydrate(root){root.querySelectorAll('img[data-ref]:not([src]):not([data-l])').forEach(im=>{im.dataset.l='1';const r=im.dataset.ref;
  if(/^[lm]:/.test(r)&&im.closest('.grid')){im.decoding='async';thumbURL(r).then(u=>{if(u&&im.isConnected)im.src=u;else if(!u)loadRef(im,r)}).catch(()=>loadRef(im,r))}else loadRef(im,r)})}
 /* kleine versies van foto's voor het raster: scheelt veel geheugen op de telefoon */
@@ -1396,6 +1396,8 @@ function homeHTML(){const t=L(),act=S.plants.filter(p=>!p.archived);
 const phDates=p=>{const a=ups(p).filter(u=>u.photos.length);return a.length?[a[0].date,a[a.length-1].date,a[0].photos[0]]:[p.since,p.since,null]};
 const cardPh=p=>{if(S.settings.cardPh==='old'){const f=phOf(p)[0];if(f)return f.r}return cover(p)};
 const tprev=()=>`<span class="cnm tprev" aria-hidden="true">${esc(L().testT)}</span>`;
+/* wishlist name: shorten the first word (the genus) when it does not fit */
+const wab=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>1&&w[0]?w[0].charAt(0).toUpperCase()+'. '+w.slice(1).join(' '):String(n||'')};
 const abbr=p=>p.genus&&p.species?p.genus.trim().charAt(0).toUpperCase()+'. '+p.species:sci(p);
 const cardHTML=p=>`<button class="card${S.sel&&S.sel.has(p.id)?' picked':''}" data-a="open" data-id="${esc(p.id)}"><div class="ph">${img(cardPh(p),dn(p))}${sci(p)?`<span class="cnm" data-ab="${esc(abbr(p))}">${esc(sci(p))}</span>`:''}${PEND.has(p.id)?`<span class="pupl" data-pend="${esc(p.id)}"><span class="spin sm"></span></span>`:''}${p.fav?`<span class="fstar" aria-label="${esc(L().favL)}">${ic('star')}</span>`:''}${p.stage==='recov'?`<span class="rbadge">${esc(L().stages.recov)}</span>`:''}</div><span class="cck" aria-hidden="true">${ic('check')}</span>${p.archived?`<div class="cm">${esc(L().reasons[p.archived.reason])}</div>`:''}</button>`;
 function gridHTML(){const t=L(),q=S.q.trim().toLowerCase();
@@ -1600,7 +1602,7 @@ function navMorph(on){const tb=$('#tabs'),fab=$('#fab');if(!tb)return;
 const wishes=()=>(S.settings.wish||[]).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
 function wishHTML(){const t=L(),L2=wishes();
  return `<div class="homeh"><h1>${esc(t.wish)}</h1></div>
- ${L2.length?`<div class="grid sm wgrid" id="gridbox">${L2.map(w=>`<button class="card wcard${S.sel&&S.sel.has(w.id)?' picked':''}" data-a="wedit" data-id="${esc(w.id)}"><div class="ctx"><div class="cs">${esc(w.name)}</div></div><div class="ph">${img(w.photo,w.name)}</div><span class="cck" aria-hidden="true">${ic('check')}</span></button>`).join('')}</div>`
+ ${L2.length?`<div class="grid sm wgrid" id="gridbox">${L2.map(w=>`<button class="card wcard${S.sel&&S.sel.has(w.id)?' picked':''}" data-a="wedit" data-id="${esc(w.id)}"><div class="ph">${img(w.photo,w.name)}${w.name?`<span class="cnm" data-ab="${esc(wab(w.name))}">${esc(w.name)}</span>`:''}</div><span class="cck" aria-hidden="true">${ic('check')}</span></button>`).join('')}</div>`
  :`<div class="empty"><p class="sub">${esc(t.wishEmpty)}</p><button class="btn pri" data-a="add">${esc(t.wishNew)}</button></div>`}`}
 async function saveWish(list){S.settings.wish=list;await Store.saveSettings()}
 function wishForm(w){const t=L(),st={old:w?.photo?[w.photo]:[],pics:[],removed:[]};
